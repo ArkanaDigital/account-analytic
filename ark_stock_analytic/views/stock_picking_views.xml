@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Mewarisi view dari project_stock untuk menyembunyikan project_id -->
+    <record id="view_picking_form_inherit_ark_stock_analytic" model="ir.ui.view">
+        <field name="name">stock.picking.form.inherit.project.analytic</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="project_stock.view_picking_form_inherit_project_stock"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='project_id']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Mewarisi view utama stock.picking untuk reposisi dan field baru -->
+    <record id="view_picking_form_reposition_ark_stock_analytic" model="ir.ui.view">
+        <field name="name">stock.picking.form.reposition.project.analytic</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <!-- Pindahkan Project ID ke bawah Source Document -->
+            <xpath expr="//field[@name='origin']" position="after">
+                <field name="project_id" groups="project.group_project_user" invisible="not project_id"/>
+                <field name="is_required_analytic" invisible="1"/>
+            </xpath>
+
+            <!-- Menampilkan analytic_distribution di move lines jika is_required_analytic aktif -->
+            <xpath expr="//field[@name='move_ids']/list/field[@name='analytic_distribution']" position="attributes">
+                <attribute name="column_invisible">not parent.is_required_analytic</attribute>
+            </xpath>
+        </field>
+    </record>
+</odoo>
